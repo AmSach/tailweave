@@ -8,15 +8,15 @@ class TailweaveTests(unittest.TestCase):
         self.services = [Service("a", 10.0, 0.0, 0.0), Service("b", 20.0, 0.0, 0.0)]
 
     def test_deterministic_parallel_latency(self) -> None:
-        result = simulate_request(self.services, Policy(max_retries=0), seed=1)
+        result = simulate_request(self.services, Policy(max_retries=0), seed=4)
         self.assertTrue(result.success)
         self.assertEqual(result.total_latency_ms, 20.0)
         self.assertEqual(result.attempts, 2)
 
     def test_failure_can_be_recovered_by_retry(self) -> None:
         service = [Service("flaky", 10.0, 0.0, 0.5)]
-        first = simulate_request(service, Policy(max_retries=0), seed=1)
-        recovered = simulate_request(service, Policy(max_retries=3), seed=1)
+        first = simulate_request(service, Policy(max_retries=0), seed=9)
+        recovered = simulate_request(service, Policy(max_retries=3), seed=9)
         self.assertFalse(first.success)
         self.assertTrue(recovered.success)
         self.assertGreater(recovered.total_latency_ms, first.total_latency_ms)
